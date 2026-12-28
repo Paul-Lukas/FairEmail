@@ -16,8 +16,10 @@ You can track the development of the average Play Store rating [here](https://em
 Unfortunately, the average rating keeps dropping, which is not exactly motivating.
 It seems that more people dislike the app than like it.
 Since there are plenty of other, more enjoyable things for me to do, I am limiting the time I invest in this project.
+This means that no new features or options will be added unless there is a rather good reason to do so.
+The app already has more features and options than any other app anyway.
 
-No worries, the app will [continue to be maintained](https://github.com/M66B/FairEmail/commits/) and supported as usual.
+That said, the app will [continue to be maintained](https://github.com/M66B/FairEmail/commits/) and [continue to be supported](https://contact.faircode.eu/?product=fairemailsupport).
 
 <br>
 
