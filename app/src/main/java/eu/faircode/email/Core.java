@@ -3040,6 +3040,8 @@ class Core {
                                 folder.synchronize = true;
                                 folder.notify = true;
                             }
+                            if (user && EntityFolder.USER.equals(type))
+                                folder.applyDefaults(account.new_folder_defaults);
                         }
 
                         folder.id = db.folder().insertFolder(folder);

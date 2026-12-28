@@ -1155,6 +1155,11 @@
     </string>
     <string name="title_advanced_browse">Nachrichten auf dem Server durchsuchen</string>
     <string name="title_advanced_expand_read">Nachrichten beim Ausklappen als gelesen kennzeichnen</string>
+    <string name="title_new_folder_defaults">"Standardwerte für neue Ordner…"</string>
+    <string name="title_new_folder_defaults_enable">"Auf später hinzugefügte Ordner anwenden"</string>
+    <string name="title_new_folder_defaults_hint">"Gilt für Ordner, die nach dem Speichern neu auf dem Server erscheinen. Vorhandene Ordner bleiben unverändert."</string>
+    <string name="title_select_multiple">"Mehrere auswählen"</string>
+    <string name="title_folders_selected">"%1$d ausgewählt"</string>
     <string name="title_synchronize_now">Jetzt synchronisieren</string>
     <string name="title_synchronize_subfolders">Unterordner</string>
     <string name="title_synchronize_more">Weitere Nachrichten abrufen</string>

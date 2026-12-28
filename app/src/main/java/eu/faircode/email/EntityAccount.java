@@ -135,6 +135,7 @@ public class EntityAccount extends EntityOrder implements Serializable {
     public Integer max_messages = null; // POP3
     @NonNull
     public Boolean auto_seen = true;
+    public String new_folder_defaults; // JSON, null = not used
     @ColumnInfo(name = "separator")
     public Character _separator; // obsolete
     public Long swipe_left;
@@ -354,6 +355,7 @@ public class EntityAccount extends EntityOrder implements Serializable {
         json.put("leave_on_device", leave_on_device);
         json.put("max_messages", max_messages);
         json.put("auto_seen", auto_seen);
+        json.put("new_folder_defaults", new_folder_defaults);
         // not separator
 
         json.put("swipe_left", swipe_left);
@@ -447,6 +449,8 @@ public class EntityAccount extends EntityOrder implements Serializable {
         if (json.has("auto_seen"))
             account.auto_seen = json.getBoolean("auto_seen");
 
+        account.new_folder_defaults = json.optString("new_folder_defaults", null);
+
         if (json.has("swipe_left"))
             account.swipe_left = json.getLong("swipe_left");
         if (json.has("swipe_right"))
@@ -512,6 +516,7 @@ public class EntityAccount extends EntityOrder implements Serializable {
                 a1.leave_on_device.equals(other.leave_on_device) &&
                 Objects.equals(a1.max_messages, other.max_messages) &&
                 a1.auto_seen.equals(other.auto_seen) &&
+                Objects.equals(a1.new_folder_defaults, other.new_folder_defaults) &&
                 // separator
                 Objects.equals(a1.swipe_left, other.swipe_left) &&
                 Objects.equals(a1.swipe_right, other.swipe_right) &&

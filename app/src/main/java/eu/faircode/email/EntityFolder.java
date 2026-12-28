@@ -316,6 +316,30 @@ public class EntityFolder extends EntityOrder implements Serializable {
             this.auto_classify_source = true;
     }
 
+    // Per account defaults for new folders, only the keys present are applied
+    void applyDefaults(String json) {
+        if (json == null)
+            return;
+        try {
+            JSONObject jdefaults = new JSONObject(json);
+            synchronize = jdefaults.optBoolean("synchronize", synchronize);
+            poll = jdefaults.optBoolean("poll", poll);
+            download = jdefaults.optBoolean("download", download);
+            notify = jdefaults.optBoolean("notify", notify);
+            unified = jdefaults.optBoolean("unified", unified);
+            navigation = jdefaults.optBoolean("navigation", navigation);
+            hide = jdefaults.optBoolean("hide", hide);
+            hide_seen = jdefaults.optBoolean("hide_seen", hide_seen);
+            auto_delete = jdefaults.optBoolean("auto_delete", auto_delete);
+            auto_classify_source = jdefaults.optBoolean("auto_classify_source", auto_classify_source);
+            auto_classify_target = jdefaults.optBoolean("auto_classify_target", auto_classify_target);
+            sync_days = Math.max(1, jdefaults.optInt("sync_days", sync_days));
+            keep_days = Math.max(sync_days, jdefaults.optInt("keep_days", keep_days));
+        } catch (JSONException ex) {
+            Log.e(ex);
+        }
+    }
+
     void setSpecials(EntityAccount account) {
         if ("imap.web.de".equals(account.host) && "Unbekannt".equals(name)) {
             // In den Ordner Unbekannt werden E-Mails einsortiert,

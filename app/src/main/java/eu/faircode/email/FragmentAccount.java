@@ -136,6 +136,7 @@ public class FragmentAccount extends FragmentBase {
     private TextView tvNotifyPro;
     private CheckBox cbBrowse;
     private CheckBox cbAutoSeen;
+    private Button btnNewFolderDefaults;
     private EditText etInterval;
     private CheckBox cbNoop;
     private CheckBox cbPartialFetch;
@@ -187,6 +188,7 @@ public class FragmentAccount extends FragmentBase {
     private String provider = null;
     private String avatar = null;
     private String calendar = null;
+    private String newFolderDefaults = null;
     private String certificate = null;
     private boolean saving = false;
 
@@ -195,6 +197,7 @@ public class FragmentAccount extends FragmentBase {
     private static final int REQUEST_CALENDAR = 3;
     private static final int REQUEST_SAVE = 4;
     private static final int REQUEST_DELETE = 5;
+    private static final int REQUEST_FOLDER_DEFAULTS = 6;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -265,6 +268,7 @@ public class FragmentAccount extends FragmentBase {
         tvNotifyPro = view.findViewById(R.id.tvNotifyPro);
         cbBrowse = view.findViewById(R.id.cbBrowse);
         cbAutoSeen = view.findViewById(R.id.cbAutoSeen);
+        btnNewFolderDefaults = view.findViewById(R.id.btnNewFolderDefaults);
         etInterval = view.findViewById(R.id.etInterval);
         cbNoop = view.findViewById(R.id.cbNoop);
         cbPartialFetch = view.findViewById(R.id.cbPartialFetch);
@@ -537,6 +541,19 @@ public class FragmentAccount extends FragmentBase {
         });
 
         Helper.linkPro(tvCalendarPro);
+
+        btnNewFolderDefaults.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Bundle args = new Bundle();
+                args.putString("defaults", newFolderDefaults);
+
+                FragmentDialogNewFolderDefaults fragment = new FragmentDialogNewFolderDefaults();
+                fragment.setArguments(args);
+                fragment.setTargetFragment(FragmentAccount.this, REQUEST_FOLDER_DEFAULTS);
+                fragment.show(getParentFragmentManager(), "account:folder:defaults");
+            }
+        });
 
         btnAdvanced.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1034,6 +1051,7 @@ public class FragmentAccount extends FragmentBase {
         args.putBoolean("summary", cbSummary.isChecked());
         args.putBoolean("browse", cbBrowse.isChecked());
         args.putBoolean("auto_seen", cbAutoSeen.isChecked());
+        args.putString("new_folder_defaults", newFolderDefaults);
         args.putString("interval", etInterval.getText().toString());
         args.putBoolean("noop", cbNoop.isChecked());
         args.putBoolean("partial_fetch", cbPartialFetch.isChecked());
@@ -1114,6 +1132,7 @@ public class FragmentAccount extends FragmentBase {
                 boolean summary = args.getBoolean("summary");
                 boolean browse = args.getBoolean("browse");
                 boolean auto_seen = args.getBoolean("auto_seen");
+                String new_folder_defaults = args.getString("new_folder_defaults");
                 String interval = args.getString("interval");
                 boolean noop = args.getBoolean("noop");
                 boolean partial_fetch = args.getBoolean("partial_fetch");
@@ -1231,6 +1250,8 @@ public class FragmentAccount extends FragmentBase {
                     if (!Objects.equals(account.browse, browse))
                         return true;
                     if (!Objects.equals(account.auto_seen, auto_seen))
+                        return true;
+                    if (!Objects.equals(account.new_folder_defaults, new_folder_defaults))
                         return true;
                     if (!Objects.equals(account.poll_interval, poll_interval))
                         return true;
@@ -1380,6 +1401,7 @@ public class FragmentAccount extends FragmentBase {
                     account.summary = summary;
                     account.browse = browse;
                     account.auto_seen = auto_seen;
+                    account.new_folder_defaults = new_folder_defaults;
 
                     if (account.poll_interval != poll_interval) {
                         account.keep_alive_ok = false;
@@ -1672,6 +1694,7 @@ public class FragmentAccount extends FragmentBase {
         outState.putString("fair:authprovider", provider);
         outState.putString("fair:avatar", avatar);
         outState.putString("fair:calendar", calendar);
+        outState.putString("fair:new_folder_defaults", newFolderDefaults);
         super.onSaveInstanceState(outState);
     }
 
@@ -1847,6 +1870,7 @@ public class FragmentAccount extends FragmentBase {
                     provider = (account == null ? null : account.provider);
                     avatar = (account == null ? null : account.avatar);
                     calendar = (account == null ? null : account.calendar);
+                    newFolderDefaults = (account == null ? null : account.new_folder_defaults);
 
                     new SimpleTask<EntityAccount>() {
                         @Override
@@ -1879,6 +1903,7 @@ public class FragmentAccount extends FragmentBase {
                     provider = savedInstanceState.getString("fair:authprovider");
                     avatar = savedInstanceState.getString("fair:avatar");
                     calendar = savedInstanceState.getString("fair:calendar");
+                    newFolderDefaults = savedInstanceState.getString("fair:new_folder_defaults");
                 }
 
                 Helper.setViewsEnabled(view, true);
@@ -2092,6 +2117,12 @@ public class FragmentAccount extends FragmentBase {
                             calendar = jobject.toString();
                         } else
                             startActivity(new Intent(getContext(), ActivityBilling.class));
+                    }
+                    break;
+                case REQUEST_FOLDER_DEFAULTS:
+                    if (resultCode == RESULT_OK && data != null) {
+                        Bundle args = data.getBundleExtra("args");
+                        newFolderDefaults = args.getString("defaults");
                     }
                     break;
                 case REQUEST_SAVE:

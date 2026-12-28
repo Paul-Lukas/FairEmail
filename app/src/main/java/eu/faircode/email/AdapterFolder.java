@@ -78,8 +78,10 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class AdapterFolder extends RecyclerView.Adapter<AdapterFolder.ViewHolder> {
     private Fragment parentFragment;
@@ -117,6 +119,9 @@ public class AdapterFolder extends RecyclerView.Adapter<AdapterFolder.ViewHolder
     private List<Long> disabledIds = new ArrayList<>();
     private List<TupleFolderEx> all = new ArrayList<>();
     private List<TupleFolderEx> selected = new ArrayList<>();
+    private Set<Long> checked = new LinkedHashSet<>();
+    private boolean multi = false;
+    private Runnable onMultiChanged;
 
     private NumberFormat NF = NumberFormat.getNumberInstance();
 
@@ -261,7 +266,7 @@ public class AdapterFolder extends RecyclerView.Adapter<AdapterFolder.ViewHolder
                 else if (all.size() < DENSE_ITEMS_THRESHOLD_MANY)
                     p = dp3;
             view.setPadding(p, p, p, p);
-            view.setActivated(folder.tbc != null || folder.rename != null || folder.tbd != null);
+            view.setActivated(folder.tbc != null || folder.rename != null || folder.tbd != null || checked.contains(folder.id));
             view.setAlpha(folder.hide || folder.isHidden(listener != null) || disabled ? Helper.LOW_LIGHT : 1.0f);
 
             if (listener == null && selectedModel != null)
@@ -480,6 +485,16 @@ public class AdapterFolder extends RecyclerView.Adapter<AdapterFolder.ViewHolder
                     return;
 
                 int id = view.getId();
+                if (multi && id != R.id.ibExpander) {
+                    if (folder.local)
+                        return;
+                    if (!checked.remove(folder.id))
+                        checked.add(folder.id);
+                    notifyItemChanged(pos);
+                    if (onMultiChanged != null)
+                        onMultiChanged.run();
+                    return;
+                }
                 if (id == R.id.ibExpander) {
                     onCollapse(folder, pos);
                 } else if (show_flagged &&
@@ -1911,6 +1926,38 @@ public class AdapterFolder extends RecyclerView.Adapter<AdapterFolder.ViewHolder
         holder.unwire();
         holder.bindTo(folder);
         holder.wire();
+    }
+
+    void startMulti(Runnable changed) {
+        multi = true;
+        onMultiChanged = changed;
+        checked.clear();
+        notifyDataSetChanged();
+        changed.run();
+    }
+
+    void stopMulti() {
+        multi = false;
+        onMultiChanged = null;
+        checked.clear();
+        notifyDataSetChanged();
+    }
+
+    void checkAll() {
+        for (TupleFolderEx folder : selected)
+            if (folder != null && folder.selectable && !folder.local && folder.tbd == null)
+                checked.add(folder.id);
+        notifyDataSetChanged();
+        if (onMultiChanged != null)
+            onMultiChanged.run();
+    }
+
+    long[] getChecked() {
+        long[] ids = new long[checked.size()];
+        int i = 0;
+        for (long id : checked)
+            ids[i++] = id;
+        return ids;
     }
 
     interface IFolderSelectedListener {

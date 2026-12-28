@@ -45,6 +45,7 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -52,6 +53,7 @@ import androidx.appcompat.widget.SearchView;
 import androidx.constraintlayout.widget.Group;
 import androidx.core.app.NotificationCompat;
 import androidx.core.view.MenuCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
@@ -84,10 +86,12 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
 
 import javax.mail.Address;
 import javax.mail.Message;
@@ -122,6 +126,9 @@ public class FragmentFolders extends FragmentBase {
     private boolean show_flagged = false;
     private String searching = null;
     private AdapterFolder adapter;
+    private boolean multi = false;
+    private CharSequence multiSubtitle = null;
+    private OnBackPressedCallback multiBack = null;
 
     private NumberFormat NF = NumberFormat.getNumberInstance();
 
@@ -691,6 +698,106 @@ public class FragmentFolders extends FragmentBase {
         super.onCreateOptionsMenu(menu, inflater);
     }
 
+    void startMultiSelect() {
+        FragmentActivity activity = getActivity();
+        if (activity == null || multi)
+            return;
+
+        multi = true;
+        ActionBar bar = getSupportActionBar();
+        multiSubtitle = (bar == null ? null : bar.getSubtitle());
+
+        multiBack = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                stopMultiSelect();
+            }
+        };
+        activity.getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), multiBack);
+
+        adapter.startMulti(new Runnable() {
+            @Override
+            public void run() {
+                if (multi)
+                    setSubtitle(getString(R.string.title_folders_selected, adapter.getChecked().length));
+            }
+        });
+
+        activity.invalidateOptionsMenu();
+    }
+
+    private void stopMultiSelect() {
+        if (!multi)
+            return;
+        multi = false;
+
+        if (multiBack != null) {
+            multiBack.remove();
+            multiBack = null;
+        }
+
+        adapter.stopMulti();
+        setSubtitle(multiSubtitle);
+
+        FragmentActivity activity = getActivity();
+        if (activity != null)
+            activity.invalidateOptionsMenu();
+    }
+
+    private void onMultiApply(int action) {
+        Bundle args = new Bundle();
+        args.putLongArray("ids", adapter.getChecked());
+        args.putInt("action", action);
+
+        new SimpleTask<Void>() {
+            @Override
+            protected Void onExecute(Context context, Bundle args) {
+                long[] ids = args.getLongArray("ids");
+                int action = args.getInt("action");
+
+                boolean on = (action == R.id.menu_multi_sync_on ||
+                        action == R.id.menu_multi_unified_on ||
+                        action == R.id.menu_multi_notify_on ||
+                        action == R.id.menu_multi_navigation_on ||
+                        action == R.id.menu_multi_download_on);
+
+                Set<Long> accounts = new HashSet<>();
+
+                DB db = DB.getInstance(context);
+                try {
+                    db.beginTransaction();
+
+                    for (long id : ids)
+                        if (action == R.id.menu_multi_sync_on || action == R.id.menu_multi_sync_off) {
+                            db.folder().setFolderSynchronize(id, on);
+                            accounts.add(db.folder().getFolder(id).account);
+                        } else if (action == R.id.menu_multi_unified_on || action == R.id.menu_multi_unified_off)
+                            db.folder().setFolderUnified(id, on);
+                        else if (action == R.id.menu_multi_notify_on || action == R.id.menu_multi_notify_off)
+                            db.folder().setFolderNotify(id, on);
+                        else if (action == R.id.menu_multi_navigation_on || action == R.id.menu_multi_navigation_off)
+                            db.folder().setFolderNavigation(id, on);
+                        else if (action == R.id.menu_multi_download_on || action == R.id.menu_multi_download_off)
+                            db.folder().setFolderDownload(id, on);
+
+                    db.setTransactionSuccessful();
+                } finally {
+                    db.endTransaction();
+                }
+
+                for (long account : accounts)
+                    ServiceSynchronize.reload(context, account, false, "multi folder sync");
+
+                return null;
+            }
+
+            @Override
+            protected void onException(Bundle args, Throwable ex) {
+                Log.unexpectedError(getParentFragmentManager(), ex);
+            }
+        }.execute(this, args, "folders:multi");
+    }
+
     @Override
     public void onPrepareOptionsMenu(Menu menu) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
@@ -714,13 +821,32 @@ public class FragmentFolders extends FragmentBase {
         menu.findItem(R.id.menu_edit_account_name).setVisible(account >= 0);
         menu.findItem(R.id.menu_edit_account_color).setVisible(account >= 0);
 
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (item.getGroupId() == R.id.group_multi)
+                item.setVisible(multi);
+            else if (multi)
+                item.setVisible(false);
+        }
+
         super.onPrepareOptionsMenu(menu);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.menu_search) {
+        if (item.getGroupId() == R.id.group_multi) {
+            if (itemId == R.id.menu_multi_select_all)
+                adapter.checkAll();
+            else {
+                onMultiApply(itemId);
+                stopMultiSelect();
+            }
+            return true;
+        } else if (itemId == R.id.menu_multi_select) {
+            startMultiSelect();
+            return true;
+        } else if (itemId == R.id.menu_search) {
             onMenuSearch();
             return true;
         } else if (itemId == R.id.menu_unified) {

@@ -751,6 +751,16 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvBrowseHint" />
 
+        <Button
+            android:id="@+id/btnNewFolderDefaults"
+            style="?android:attr/buttonStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/title_new_folder_defaults"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cbAutoSeen" />
+
         <!-- keep alive -->
 
         <TextView
@@ -762,7 +772,7 @@
             android:text="@string/title_keep_alive_interval"
             android:textAppearance="@style/TextAppearance.AppCompat.Small"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/cbAutoSeen" />
+            app:layout_constraintTop_toBottomOf="@id/btnNewFolderDefaults" />
 
         <eu.faircode.email.EditTextPlain
             android:id="@+id/etInterval"
@@ -1330,7 +1340,7 @@
                 cbNotify,tvNotifyRemark,cbSummary,tvNotifyPro,
                 cbSynchronize,cbIgnoreSchedule,cbOnDemand,tvLeave,cbPrimary,
                 cbBrowse,tvBrowseHint,
-                cbAutoSeen,
+                cbAutoSeen,btnNewFolderDefaults,
                 tvInterval,etInterval,tvIntervalRemark,cbNoop,tvNoopRemark,
                 cbPartialFetch,tvPartialFetchRemark,cbRawFetch,tvRawFetchRemark,cbIgnoreSize,rgDate,tvDateRemark,
                 cbUnicode,cbUnmeteredOnly,cbVpnOnly" />
