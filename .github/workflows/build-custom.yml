@@ -78,6 +78,8 @@ jobs:
         if [ -n "$DEBUG_KEYSTORE" ]; then
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -E 'Keystore type|androiddebugkey'
         else
           echo "::warning::No DEBUG_KEYSTORE secret, builds are signed with a new key and cannot update each other"
         fi
