@@ -26,6 +26,7 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
@@ -49,6 +50,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.SearchView;
 import androidx.constraintlayout.widget.Group;
 import androidx.core.app.NotificationCompat;
@@ -744,22 +746,52 @@ public class FragmentFolders extends FragmentBase {
             activity.invalidateOptionsMenu();
     }
 
-    private void onMultiApply(int action) {
+    private static final int[] MULTI_OPTIONS = {
+            R.string.title_synchronize_folder, R.string.title_poll_folder, R.string.title_download_folder,
+            R.string.title_notify_folder, R.string.title_unified_folder, R.string.title_navigation_folder,
+            R.string.title_hide_folder, R.string.title_hide_seen_folder, R.string.title_auto_delete,
+            R.string.title_auto_classify_source, R.string.title_auto_classify_target
+    };
+
+    private void onMultiOptions(final boolean on) {
+        if (adapter.getChecked().length == 0)
+            return;
+
+        final boolean[] options = new boolean[MULTI_OPTIONS.length];
+        String[] titles = new String[MULTI_OPTIONS.length];
+        for (int i = 0; i < titles.length; i++)
+            titles[i] = getString(MULTI_OPTIONS[i]);
+
+        new AlertDialog.Builder(getContext())
+                .setTitle(on ? R.string.title_multi_on : R.string.title_multi_off)
+                .setMultiChoiceItems(titles, options, new DialogInterface.OnMultiChoiceClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which, boolean checked) {
+                        options[which] = checked;
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        onMultiApply(on, options);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void onMultiApply(boolean on, boolean[] options) {
         Bundle args = new Bundle();
         args.putLongArray("ids", adapter.getChecked());
-        args.putInt("action", action);
+        args.putBoolean("on", on);
+        args.putBooleanArray("options", options);
 
         new SimpleTask<Void>() {
             @Override
             protected Void onExecute(Context context, Bundle args) {
                 long[] ids = args.getLongArray("ids");
-                int action = args.getInt("action");
-
-                boolean on = (action == R.id.menu_multi_sync_on ||
-                        action == R.id.menu_multi_unified_on ||
-                        action == R.id.menu_multi_notify_on ||
-                        action == R.id.menu_multi_navigation_on ||
-                        action == R.id.menu_multi_download_on);
+                boolean on = args.getBoolean("on");
+                boolean[] options = args.getBooleanArray("options");
 
                 Set<Long> accounts = new HashSet<>();
 
@@ -767,18 +799,36 @@ public class FragmentFolders extends FragmentBase {
                 try {
                     db.beginTransaction();
 
-                    for (long id : ids)
-                        if (action == R.id.menu_multi_sync_on || action == R.id.menu_multi_sync_off) {
+                    for (long id : ids) {
+                        EntityFolder folder = db.folder().getFolder(id);
+                        if (folder == null)
+                            continue;
+
+                        if (options[0]) {
                             db.folder().setFolderSynchronize(id, on);
-                            accounts.add(db.folder().getFolder(id).account);
-                        } else if (action == R.id.menu_multi_unified_on || action == R.id.menu_multi_unified_off)
-                            db.folder().setFolderUnified(id, on);
-                        else if (action == R.id.menu_multi_notify_on || action == R.id.menu_multi_notify_off)
-                            db.folder().setFolderNotify(id, on);
-                        else if (action == R.id.menu_multi_navigation_on || action == R.id.menu_multi_navigation_off)
-                            db.folder().setFolderNavigation(id, on);
-                        else if (action == R.id.menu_multi_download_on || action == R.id.menu_multi_download_off)
+                            accounts.add(folder.account);
+                        }
+                        if (options[1])
+                            db.folder().setFolderPoll(id, on);
+                        if (options[2])
                             db.folder().setFolderDownload(id, on);
+                        if (options[3])
+                            db.folder().setFolderNotify(id, on);
+                        if (options[4])
+                            db.folder().setFolderUnified(id, on);
+                        if (options[5])
+                            db.folder().setFolderNavigation(id, on);
+                        if (options[6])
+                            db.folder().setFolderHide(id, on);
+                        if (options[7])
+                            db.folder().setFolderHideSeen(id, on);
+                        if (options[8])
+                            db.folder().setFolderAutoDelete(id, on);
+                        if (options[9] || options[10])
+                            db.folder().setFolderAutoClassify(id,
+                                    options[9] ? on : folder.auto_classify_source,
+                                    options[10] ? on : folder.auto_classify_target);
+                    }
 
                     db.setTransactionSuccessful();
                 } finally {
@@ -838,10 +888,8 @@ public class FragmentFolders extends FragmentBase {
         if (item.getGroupId() == R.id.group_multi) {
             if (itemId == R.id.menu_multi_select_all)
                 adapter.checkAll();
-            else {
-                onMultiApply(itemId);
-                stopMultiSelect();
-            }
+            else
+                onMultiOptions(itemId == R.id.menu_multi_on);
             return true;
         } else if (itemId == R.id.menu_multi_select) {
             startMultiSelect();

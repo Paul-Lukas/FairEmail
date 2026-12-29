@@ -1437,6 +1437,8 @@
     <string name="title_new_folder_defaults_hint">"Applies to folders that appear on the server after this setting was saved. Existing folders are not changed."</string>
     <string name="title_select_multiple">"Select multiple"</string>
     <string name="title_folders_selected">"%1$d selected"</string>
+    <string name="title_multi_on">Enable…</string>
+    <string name="title_multi_off">Disable…</string>
 
     <string name="title_synchronize_now">Synchronize now</string>
     <string name="title_synchronize_subfolders">Subfolders</string>

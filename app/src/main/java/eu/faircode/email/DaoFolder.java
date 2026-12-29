@@ -447,6 +447,12 @@ public interface DaoFolder {
             " AND (NOT (poll IS :poll) OR NOT (poll_count IS 1))")
     int setFolderPoll(long id, boolean poll);
 
+    @Query("UPDATE folder SET hide_seen = :hide_seen WHERE id = :id AND NOT (hide_seen IS :hide_seen)")
+    int setFolderHideSeen(long id, boolean hide_seen);
+
+    @Query("UPDATE folder SET auto_delete = :auto_delete WHERE id = :id AND NOT (auto_delete IS :auto_delete)")
+    int setFolderAutoDelete(long id, boolean auto_delete);
+
     @Query("UPDATE folder SET poll_count = :count WHERE id = :id AND NOT (poll_count IS :count)")
     int setFolderPollCount(long id, int count);
 

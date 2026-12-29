@@ -102,44 +102,12 @@
             android:title="@string/title_select_all"
             app:showAsAction="ifRoom" />
         <item
-            android:id="@+id/menu_multi_sync_on"
-            android:title="@string/title_synchronize_batch_enable"
+            android:id="@+id/menu_multi_on"
+            android:title="@string/title_multi_on"
             app:showAsAction="never" />
         <item
-            android:id="@+id/menu_multi_sync_off"
-            android:title="@string/title_synchronize_batch_disable"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_unified_on"
-            android:title="@string/title_unified_inbox_add"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_unified_off"
-            android:title="@string/title_unified_inbox_delete"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_notify_on"
-            android:title="@string/title_notify_batch_enable"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_notify_off"
-            android:title="@string/title_notify_batch_disable"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_navigation_on"
-            android:title="@string/title_navigation_folder"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_navigation_off"
-            android:title="@string/title_navigation_folder_hide"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_download_on"
-            android:title="@string/title_download_batch_enable"
-            app:showAsAction="never" />
-        <item
-            android:id="@+id/menu_multi_download_off"
-            android:title="@string/title_download_batch_disable"
+            android:id="@+id/menu_multi_off"
+            android:title="@string/title_multi_off"
             app:showAsAction="never" />
     </group>
 </menu>
