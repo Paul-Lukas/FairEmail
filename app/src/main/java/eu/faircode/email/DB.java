@@ -70,7 +70,7 @@ import javax.mail.internet.InternetAddress;
 // https://developer.android.com/topic/libraries/architecture/room.html
 
 @Database(
-        version = 302,
+        version = 301,
         entities = {
                 EntityIdentity.class,
                 EntityAccount.class,
@@ -3133,12 +3133,6 @@ public abstract class DB extends RoomDatabase {
                                 " WHERE host = 'imap.gmail.com' AND pop = " + EntityAccount.TYPE_IMAP);
                         db.execSQL("UPDATE account SET keep_alive_noop = 0" +
                                 " WHERE host = 'outlook.office365.com' AND pop = " + EntityAccount.TYPE_IMAP);
-                    }
-                }).addMigrations(new Migration(301, 302) {
-                    @Override
-                    public void migrate(@NonNull SupportSQLiteDatabase db) {
-                        logMigration(startVersion, endVersion);
-                        db.execSQL("ALTER TABLE `account` ADD COLUMN `new_folder_defaults` TEXT");
                     }
                 }).addMigrations(new Migration(998, 999) {
                     @Override

@@ -1251,7 +1251,8 @@ public class FragmentAccount extends FragmentBase {
                         return true;
                     if (!Objects.equals(account.auto_seen, auto_seen))
                         return true;
-                    if (!Objects.equals(account.new_folder_defaults, new_folder_defaults))
+                    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+                    if (!Objects.equals(prefs.getString("new_folder_defaults." + account.uuid, null), new_folder_defaults))
                         return true;
                     if (!Objects.equals(account.poll_interval, poll_interval))
                         return true;
@@ -1401,7 +1402,6 @@ public class FragmentAccount extends FragmentBase {
                     account.summary = summary;
                     account.browse = browse;
                     account.auto_seen = auto_seen;
-                    account.new_folder_defaults = new_folder_defaults;
 
                     if (account.poll_interval != poll_interval) {
                         account.keep_alive_ok = false;
@@ -1436,6 +1436,14 @@ public class FragmentAccount extends FragmentBase {
                         db.account().updateAccount(account);
                     else
                         account.id = db.account().insertAccount(account);
+
+                    // Stored as setting, not in the database, to keep the database schema unchanged
+                    SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+                    if (new_folder_defaults == null)
+                        editor.remove("new_folder_defaults." + account.uuid);
+                    else
+                        editor.putString("new_folder_defaults." + account.uuid, new_folder_defaults);
+                    editor.apply();
 
                     args.putLong("account", account.id);
                     EntityLog.log(context, (update ? "Updated" : "Added") + " account=" + account.name);
@@ -1870,7 +1878,8 @@ public class FragmentAccount extends FragmentBase {
                     provider = (account == null ? null : account.provider);
                     avatar = (account == null ? null : account.avatar);
                     calendar = (account == null ? null : account.calendar);
-                    newFolderDefaults = (account == null ? null : account.new_folder_defaults);
+                    newFolderDefaults = (account == null ? null
+                            : PreferenceManager.getDefaultSharedPreferences(getContext()).getString("new_folder_defaults." + account.uuid, null));
 
                     new SimpleTask<EntityAccount>() {
                         @Override

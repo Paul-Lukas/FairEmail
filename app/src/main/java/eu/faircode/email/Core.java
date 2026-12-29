@@ -3041,7 +3041,7 @@ class Core {
                                 folder.notify = true;
                             }
                             if (user && EntityFolder.USER.equals(type))
-                                folder.applyDefaults(account.new_folder_defaults);
+                                folder.applyDefaults(prefs.getString("new_folder_defaults." + account.uuid, null));
                         }
 
                         folder.id = db.folder().insertFolder(folder);
